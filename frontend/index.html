@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Ventas e Inventario</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">📊 SistemaEmprendedores</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="logoutBtn">Cerrar Sesión</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="list-group">
+                    <a href="#" class="list-group-item list-group-item-action active" data-page="dashboard">📈 Dashboard</a>
+                    <a href="#" class="list-group-item list-group-item-action" data-page="productos">📦 Productos</a>
+                    <a href="#" class="list-group-item list-group-item-action" data-page="clientes">👥 Clientes</a>
+                    <a href="#" class="list-group-item list-group-item-action" data-page="ventas">🛒 Ventas</a>
+                    <a href="#" class="list-group-item list-group-item-action" data-page="reportes">📊 Reportes</a>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <!-- Dashboard -->
+                <div id="dashboard" class="page-content" style="display: block;">
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">⚠️ Alertas ROP</h5>
+                                    <p class="card-text fs-4"><span id="alertCount">0</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">📦 Productos</h5>
+                                    <p class="card-text fs-4"><span id="productoCount">0</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">👥 Clientes</h5>
+                                    <p class="card-text fs-4"><span id="clienteCount">0</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h5 class="card-title">💰 Ventas Hoy</h5>
+                                    <p class="card-text fs-4">Bs. <span id="ventasHoy">0.00</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>🔴 Productos con Stock Bajo (Alertas ROP)</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="alertasContainer" class="alert alert-info">Cargando alertas...</div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h5>💡 Ofertas del Día (Baja Rotación)</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="ofertasContainer">Cargando ofertas...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Productos -->
+                <div id="productos" class="page-content" style="display: none;">
+                    <h2>Gestión de Productos</h2>
+                    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#productoModal" onclick="idProductoEnEdicion = null; document.getElementById('productoForm').reset();">+ Nuevo Producto</button>
+                    <div id="productosTable" class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Categoría</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                    <th>ROP</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productosBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Clientes -->
+                <div id="clientes" class="page-content" style="display: none;">
+                    <h2>Gestión de Clientes</h2>
+                    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#clienteModal">+ Nuevo Cliente</button>
+                    <div id="clientesTable" class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>WhatsApp</th>
+                                    <th>Ciudad</th>
+                                    <th>Departamento</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Ventas -->
+                <div id="ventas" class="page-content" style="display: none;">
+                    <h2>Registro de Ventas</h2>
+                    <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#ventaModal">+ Nueva Venta</button>
+                    <div id="ventasTable" class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Venta #</th>     <th>Cliente</th>     <th>Total</th>       <th>Pago</th>        <th>Pedido</th>      <th>Red Social</th>  <th>Acciones</th>    </tr>
+                            </thead>
+                            <tbody id="ventasBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reportes -->
+                <div id="reportes" class="page-content" style="display: none;">
+                    <h2>Reportes</h2>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label>Fecha Inicio</label>
+                            <input type="date" id="reportFechaInicio" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label>Fecha Fin</label>
+                            <input type="date" id="reportFechaFin" class="form-control">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="generarReporte">Generar Reporte</button>
+                    <button class="btn btn-success" id="exportarPDF">Exportar PDF</button>
+                    <button class="btn btn-info" id="exportarExcel">Exportar Excel</button>
+                    <div id="reporteContainer" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Producto -->
+    <div class="modal fade" id="productoModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nuevo Producto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="productoForm">
+                        <div class="mb-3">
+                            <label>Nombre del Producto</label>
+                            <input type="text" class="form-control" name="nombreProd" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Descripción</label>
+                            <textarea class="form-control" name="descripcion" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label>Categoría</label>
+                            <select class="form-control" name="categoria" required>
+                                <option>Ropa</option>
+                                <option>Accesorios</option>
+                                <option>Alimentos</option>
+                                <option>Cosméticos</option>
+                                <option>Otros</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label>Precio (Bs.)</label>
+                                    <input type="number" class="form-control" name="precio" step="0.01" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label>Costo (Bs.)</label>
+                                    <input type="number" class="form-control" name="costoAdquisicion" step="0.01" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label>Stock Actual</label>
+                                    <input type="number" class="form-control" name="stockActual" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label>Lead Time (días)</label>
+                                    <input type="number" class="form-control" name="leadTime" value="7">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label>Lote</label>
+                            <input type="text" class="form-control" name="lote">
+                        </div>
+                        <div class="mb-3">
+                            <label>Fecha Vencimiento</label>
+                            <input type="date" class="form-control" name="fechaVencimiento">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Guardar Producto</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cliente -->
+    <div class="modal fade" id="clienteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nuevo Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="clienteForm">
+                        <div class="mb-3">
+                            <label>Nombre</label>
+                            <input type="text" class="form-control" name="nombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>WhatsApp</label>
+                            <input type="tel" class="form-control" name="whatsapp" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Departamento</label>
+                            <select class="form-control" name="departamento" required>
+                                <option>La Paz</option>
+                                <option>Cochabamba</option>
+                                <option>Santa Cruz</option>
+                                <option>Otros</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label>Ciudad</label>
+                            <input type="text" class="form-control" name="ciudad" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Guardar Cliente</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Venta -->
+    <div class="modal fade" id="ventaModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nueva Venta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="ventaForm">
+                        <div class="mb-3">
+                            <label>Cliente</label>
+                            <select class="form-control" name="cliente" id="ventaCliente" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label>Red Social</label>
+                            <select class="form-control" name="redSocialOrigen" required>
+                                <option>WhatsApp</option>
+                                <option>Facebook</option>
+                                <option>Instagram</option>
+                                <option>TikTok</option>
+                            </select>
+                        </div>
+                        <div id="detallesVenta" class="mb-3">
+                            <label>Productos</label>
+                            <div id="detallesContainer"></div>
+                            <button type="button" class="btn btn-sm btn-secondary mt-2" id="addDetalle">+ Agregar Producto</button>
+                        </div>
+                        <div class="alert alert-info mt-3">
+                            <strong>Total:</strong> Bs. <span id="ventaTotal">0.00</span> (IVA 13%: Bs. <span id="ventaIVA">0.00</span>)
+                        </div>
+                        <!-- Agrega esto dentro de #ventaForm en tu index.html -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Estado de Pago</label>
+                                <select class="form-control" name="estadoPago" required>
+                                    <option value="PENDIENTE">Pendiente</option>
+                                    <option value="PAGADO">Pagado</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Estado del Pedido</label>
+                                <select class="form-control" name="estadoPedido" required>
+                                    <option value="RECIBIDO">Recibido</option>
+                                    <option value="PREPARACION">En preparación</option>
+                                    <option value="ENVIADO">Enviado</option>
+                                    <option value="ENTREGADO">Entregado</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success">Registrar Venta</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para ver el detalle de la venta (El Ojito) -->
+    <div class="modal fade" id="detalleVentaModal" tabindex="-1" aria-labelledby="detalleVentaModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+        <div class="modal-header bg-info text-white">
+            <h5 class="modal-title" id="detalleVentaModalLabel">Resumen de Venta</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div id="detalleVentaContent" class="modal-body">
+            <!-- El JS llenará esto automáticamente -->
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+        </div>
+    </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>
