@@ -56,6 +56,12 @@ body {
     border: none;
 }
 
+.bi-question-circle {
+    font-size: 0.9rem;
+    margin-left: 5px;
+    cursor: help;
+}
+
 /* Tablas */
 .table-responsive {
     border-radius: 5px;

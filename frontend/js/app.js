@@ -139,6 +139,15 @@ function displayOfertas(productos) {
 // ==================== PRODUCTOS ====================
 let idProductoEnEdicion = null; 
 
+// Función para que funcionen los signos de interrogación
+function activarAyuda() {
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    const tooltipList = [...tooltipTriggerList].map(el => new bootstrap.Tooltip(el));
+}
+
+// Ejecutar cuando la página cargue
+document.addEventListener('DOMContentLoaded', activarAyuda);
+
 // 1. CARGAR PRODUCTOS
 async function loadProductos() {
     try {
@@ -183,6 +192,7 @@ async function editProducto(id) {
         const form = document.getElementById('productoForm'); 
         form.elements['nombreProd'].value = producto.nombreProd;
         form.elements['categoria'].value = producto.categoria;
+        form.elements['descripcion'].value = producto.descripcion || '';
         form.elements['precio'].value = producto.precio;
         form.elements['costoAdquisicion'].value = producto.costoAdquisicion;
         form.elements['stockActual'].value = producto.stockActual;
