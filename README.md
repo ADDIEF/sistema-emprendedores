@@ -349,3 +349,4 @@ Para reportar bugs o sugerencias, contacta al equipo de desarrollo.
 **Versión**: 1.0.0  
 **Última actualización**: Mayo 2026  
 **Licencia**: MIT
+# sistemaEmprendedores
