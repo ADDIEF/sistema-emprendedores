@@ -117,7 +117,14 @@
                 <!-- Clientes -->
                 <div id="clientes" class="page-content" style="display: none;">
                     <h2>Gestión de Clientes</h2>
-                    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#clienteModal">+ Nuevo Cliente</button>
+                    
+                    <button class="btn btn-primary mb-3" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#clienteModal" 
+                            onclick="idClienteEnEdicion = null; document.getElementById('clienteForm').reset(); document.getElementById('clienteModalLabel').innerText = 'Nuevo Cliente';">
+                        + Nuevo Cliente
+                    </button>
+
                     <div id="clientesTable" class="table-responsive">
                         <table class="table table-striped">
                             <thead>
@@ -242,38 +249,47 @@
         </div>
     </div>
 
-    <!-- Modal Cliente -->
-    <div class="modal fade" id="clienteModal" tabindex="-1">
+    <!-- Modal Cliente Actualizado -->
+    <div class="modal fade" id="clienteModal" tabindex="-1" aria-labelledby="clienteModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Nuevo Cliente</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <!-- ID añadido para control de JS -->
+                    <h5 class="modal-title" id="clienteModalLabel">Nuevo Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <form id="clienteForm">
                         <div class="mb-3">
-                            <label>Nombre</label>
+                            <label class="form-label">Nombre Completo</label>
                             <input type="text" class="form-control" name="nombre" required>
                         </div>
                         <div class="mb-3">
-                            <label>WhatsApp</label>
-                            <input type="tel" class="form-control" name="whatsapp" required>
+                            <label class="form-label">WhatsApp</label>
+                            <input type="tel" class="form-control" name="whatsapp" placeholder="Ej. 70000000" required>
                         </div>
                         <div class="mb-3">
-                            <label>Departamento</label>
+                            <label class="form-label">Departamento</label>
                             <select class="form-control" name="departamento" required>
-                                <option>La Paz</option>
-                                <option>Cochabamba</option>
-                                <option>Santa Cruz</option>
-                                <option>Otros</option>
+                                <option value="La Paz">La Paz</option>
+                                <option value="Cochabamba">Cochabamba</option>
+                                <option value="Santa Cruz">Santa Cruz</option>
+                                <option value="Oruro">Oruro</option>
+                                <option value="Potosí">Potosí</option>
+                                <option value="Tarija">Tarija</option>
+                                <option value="Chuquisaca">Chuquisaca</option>
+                                <option value="Beni">Beni</option>
+                                <option value="Pando">Pando</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label>Ciudad</label>
+                            <label class="form-label">Ciudad</label>
                             <input type="text" class="form-control" name="ciudad" required>
                         </div>
-                        <button type="submit" class="btn btn-primary">Guardar Cliente</button>
+                        <div class="modal-footer px-0 pb-0">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar Cliente</button>
+                        </div>
                     </form>
                 </div>
             </div>
@@ -353,6 +369,49 @@
         </div>
         </div>
     </div>
+    </div>
+
+    <!-- Modal para Crear/Editar Cliente -->
+    <div class="modal fade" id="clienteModal" tabindex="-1" aria-labelledby="clienteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="clienteModalLabel">Nuevo Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="clienteForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre Completo</label>
+                            <input type="text" class="form-control" name="nombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">WhatsApp</label>
+                            <input type="text" class="form-control" name="whatsapp" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Departamento</label>
+                                <select class="form-control" name="departamento" required>
+                                    <option value="La Paz">La Paz</option>
+                                    <option value="Santa Cruz">Santa Cruz</option>
+                                    <option value="Cochabamba">Cochabamba</option>
+                                    <!-- Puedes añadir el resto de departamentos de Bolivia -->
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Ciudad</label>
+                                <input type="text" class="form-control" name="ciudad" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar Cliente</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

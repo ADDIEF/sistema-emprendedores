@@ -261,7 +261,7 @@ async function deleteProductoConfirm(id) {
     }
 }
 // ==================== CLIENTES ====================
-
+let idClienteEnEdicion = null; // Para saber si estamos creando o editando
 async function loadClientes() {
     try {
         const data = await getClientes();
@@ -277,7 +277,7 @@ async function loadClientes() {
                 <td>${cliente.ciudad}</td>
                 <td>${cliente.departamento}</td>
                 <td>
-                    <button class="btn btn-sm btn-warning" onclick="editCliente(${cliente.idCliente})">✏️</button>
+                    <button class="btn btn-sm btn-warning" onclick="abrirModalEdicionCliente(${cliente.idCliente})">✏️</button>
                     <button class="btn btn-sm btn-danger" onclick="deleteClienteConfirm(${cliente.idCliente})">🗑️</button>
                 </td>
             `;
@@ -306,14 +306,34 @@ async function handleClienteSubmit(e) {
     const data = Object.fromEntries(formData);
 
     try {
-        data.emprendedor = emprendedorId;
-        await createCliente(data);
-        alert('Cliente creado exitosamente');
+        // Mantenemos la relación con el emprendedor
+        data.emprendedor = emprendedorId; 
+
+        if (idClienteEnEdicion) {
+            // LÓGICA DE EDICIÓN
+            await updateCliente(idClienteEnEdicion, data);
+            alert('Cliente actualizado exitosamente');
+        } else {
+            // LÓGICA DE CREACIÓN
+            await createCliente(data);
+            alert('Cliente creado exitosamente');
+        }
+
+        // --- Limpieza y cierre ---
+        idClienteEnEdicion = null; // Súper importante resetear esto
         form.reset();
-        bootstrap.Modal.getInstance(document.getElementById('clienteModal')).hide();
+        
+        // Cerramos el modal
+        const modalElement = document.getElementById('clienteModal');
+        const modalInstance = bootstrap.Modal.getInstance(modalElement);
+        if (modalInstance) modalInstance.hide();
+
+        // Recargamos los datos
         await loadClientes();
-        await loadDashboard();
+        if (typeof loadDashboard === 'function') await loadDashboard();
+
     } catch (error) {
+        console.error('Error en el submit:', error);
         alert('Error: ' + error.message);
     }
 }
@@ -328,6 +348,34 @@ async function deleteClienteConfirm(id) {
         } catch (error) {
             alert('Error: ' + error.message);
         }
+    }
+}
+
+async function abrirModalEdicionCliente(id) {
+    try {
+        idClienteEnEdicion = id;
+        const data = await getClientes(); // Traemos la lista
+        const clientes = data.results || data; // Ajusta según si tu API usa .results
+        const cliente = clientes.find(c => (c.idCliente || c.id) === id);
+
+        if (cliente) {
+            const form = document.getElementById('clienteForm');
+            // Llenamos los campos del modal
+            form.nombre.value = cliente.nombre;
+            form.whatsapp.value = cliente.whatsapp;
+            form.departamento.value = cliente.departamento;
+            form.ciudad.value = cliente.ciudad;
+
+            // Cambiamos el título del modal para que el usuario sepa que está editando
+            document.querySelector('#clienteModal .modal-title').innerText = 'Editar Cliente';
+            
+            // Mostramos el modal de Bootstrap
+            const modal = new bootstrap.Modal(document.getElementById('clienteModal'));
+            modal.show();
+        }
+    } catch (error) {
+        console.error('Error al cargar datos del cliente:', error);
+        alert('No se pudieron cargar los datos del cliente');
     }
 }
 
@@ -402,7 +450,7 @@ async function verVenta(ventaId) {
             <p><strong>Estado de Pago:</strong> <span class="badge ${venta.estadoPago === 'PAGADO' ? 'bg-success' : 'bg-danger'}">${venta.estadoPago}</span></p>
             <p><strong>Estado de Envío:</strong> <span class="badge bg-info">${venta.estadoPedido}</span></p>
             <hr>
-            <h6>Productos:</h6><ul>...`;
+            <h6>Productos:</h6><ul>`;
 
         if (venta.detalles && venta.detalles.length > 0) {
             venta.detalles.forEach(d => {
