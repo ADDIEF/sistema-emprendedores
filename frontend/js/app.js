@@ -554,30 +554,78 @@ async function handleVentaSubmit(e) {
     }
 }
 
+//------------ FUNCIONES AUXILIARES PARA CALCULAR TOTALES EN EL MODAL DE VENTAS ------------
+function calcularTotalVenta() {
+    let subtotalGeneral = 0;
+    const IVA_BOLIVIA = 0.13;
+
+    // Buscamos todas las filas de detalles
+    const filas = document.querySelectorAll('.detalle-row'); 
+
+    filas.forEach(fila => {
+        const select = fila.querySelector('select[name="detalle-producto"]');
+        const input = fila.querySelector('input[name="detalle-cantidad"]');
+        
+        // Obtenemos el precio del data-attribute que pusimos en el paso 1
+        const precio = parseFloat(select.options[select.selectedIndex].dataset.precio || 0);
+        const cantidad = parseFloat(input.value || 0);
+
+        subtotalGeneral += (precio * cantidad);
+    });
+
+    const montoIVA = subtotalGeneral * IVA_BOLIVIA;
+    const totalConIVA = subtotalGeneral + montoIVA;
+
+    const divTotal = document.getElementById('totalDisplay'); 
+    if (divTotal) {
+        divTotal.innerHTML = `<strong>Total:</strong> Bs. ${totalConIVA.toFixed(2)} (IVA 13%: Bs. ${montoIVA.toFixed(2)})`;
+    }
+}
+
 async function addDetalleVenta() {
     const container = document.getElementById('detallesContainer');
-    const productos = await getProductos();
-    const prodOptions = productos.results.map(p => 
-        `<option value="${p.idProducto}">${p.nombreProd}</option>`
+    const productosData = await getProductos();
+    const productos = productosData.results || productosData;
+
+    // 1. Creamos el elemento div de la fila
+    const row = document.createElement('div');
+    row.className = 'detalle-row row mb-2';
+
+    // 2. Construimos las opciones incluyendo el PRECIO en un data-attribute
+    const prodOptions = productos.map(p => 
+        `<option value="${p.idProducto}" data-precio="${p.precioVenta || p.precio}">${p.nombreProd}</option>`
     ).join('');
 
-    const html = `
-        <div class="detalle-row row mb-2">
-            <div class="col-md-6">
-                <select class="form-control" name="detalle-producto" required>
-                    <option>Selecciona producto</option>
-                    ${prodOptions}
-                </select>
-            </div>
-            <div class="col-md-4">
-                <input type="number" class="form-control" name="detalle-cantidad" min="1" placeholder="Cantidad">
-            </div>
-            <div class="col-md-2">
-                <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()">✕</button>
-            </div>
+    row.innerHTML = `
+        <div class="col-md-6">
+            <select class="form-control" name="detalle-producto" required>
+                <option value="" data-precio="0">Selecciona producto</option>
+                ${prodOptions}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <input type="number" class="form-control" name="detalle-cantidad" min="1" value="1" placeholder="Cantidad">
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-danger btn-sm btn-remove">✕</button>
         </div>
     `;
-    container.innerHTML += html;
+
+    // 3. ASIGNAR LOS EVENTOS PARA EL CÁLCULO AUTOMÁTICO
+    const select = row.querySelector('select');
+    const input = row.querySelector('input');
+    const btnRemove = row.querySelector('.btn-remove');
+
+    // Cada vez que cambie el producto o la cantidad, calculamos
+    select.addEventListener('change', calcularTotalVenta);
+    input.addEventListener('input', calcularTotalVenta);
+    
+    btnRemove.addEventListener('click', () => {
+        row.remove();
+        calcularTotalVenta(); // Recalcular al eliminar
+    });
+
+    container.appendChild(row); // Usamos appendChild para no borrar lo anterior
 }
 
 async function cambiarEstado(idVenta) {
@@ -621,6 +669,7 @@ async function cambiarEstado(idVenta) {
         alert("No se pudo actualizar el estado. Revisa la consola (F12).");
     }
 }
+
 
 // ==================== REPORTES ====================
 
