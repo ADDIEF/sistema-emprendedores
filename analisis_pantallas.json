@@ -1,0 +1,103 @@
+{
+  "LOGIN_Y_REGISTRO": {
+    "archivo": "login.html",
+    "nombre_pantalla": "Pantalla de Autenticación",
+    "descripcion": "Pantalla de entrada al sistema con dos opciones: iniciar sesión o crear nueva cuenta",
+    "tabs": [
+      {
+        "nombre": "Iniciar Sesión",
+        "elementos": [
+          "Campo de correo electrónico",
+          "Campo de contraseña",
+          "Botón Ingresar"
+        ]
+      },
+      {
+        "nombre": "Registrarse",
+        "elementos": [
+          "Campo nombre",
+          "Campo apellido paterno",
+          "Campo apellido materno",
+          "Campo celular",
+          "Campo correo electrónico",
+          "Campo nombre de tienda",
+          "Campo slug catálogo",
+          "Campo contraseña",
+          "Campo confirmar contraseña",
+          "Botón Crear Cuenta"
+        ]
+      }
+    ]
+  },
+  "DASHBOARD": {
+    "archivo": "index.html (sección dashboard)",
+    "nombre_pantalla": "Pantalla de inicio / Dashboard",
+    "descripcion": "Resumen general del sistema con indicadores clave y información importante de un vistazo",
+    "elementos": [
+      "Contador de alertas",
+      "Contador de productos",
+      "Ventas del día",
+      "Contenedor de alertas de vencimiento"
+    ]
+  },
+  "PRODUCTOS": {
+    "archivo": "index.html (sección productos)",
+    "nombre_pantalla": "Gestión de Productos",
+    "descripcion": "Pantalla para crear, listar, editar y eliminar productos del inventario",
+    "elementos": [
+      "Tabla de productos",
+      "Botón Agregar Producto",
+      "Modal de formulario (productoModal)",
+      "Formulario con campos: nombre, descripción, precio, cantidad, etc.",
+      "Opciones de editar y eliminar productos",
+      "Contador de productos"
+    ]
+  },
+  "CLIENTES": {
+    "archivo": "index.html (sección clientes)",
+    "nombre_pantalla": "Gestión de Clientes",
+    "descripcion": "Pantalla para crear, listar, editar y eliminar información de clientes",
+    "elementos": [
+      "Tabla de clientes",
+      "Botón Agregar Cliente",
+      "Modal de formulario (clienteModal)",
+      "Formulario con campos: nombre, correo, teléfono, dirección, etc.",
+      "Opciones de editar y eliminar clientes",
+      "Contador de clientes registrados"
+    ]
+  },
+  "VENTAS": {
+    "archivo": "index.html (sección ventas)",
+    "nombre_pantalla": "Registro de Ventas",
+    "descripcion": "Pantalla para registrar nuevas ventas, visualizar historial y detalles de transacciones",
+    "elementos": [
+      "Tabla de ventas",
+      "Botón Nueva Venta",
+      "Modal de formulario (ventaModal)",
+      "Formulario con campos: cliente, producto, cantidad, precio, etc.",
+      "Modal de detalles de venta (detalleVentaModal)",
+      "Opción para agregar detalles de venta",
+      "Tabla de detalles de venta"
+    ]
+  },
+  "REPORTES": {
+    "archivo": "index.html (sección reportes)",
+    "nombre_pantalla": "Generación de Reportes",
+    "descripcion": "Pantalla para generar reportes de ventas con filtros y exportar datos a diferentes formatos",
+    "elementos": [
+      "Selector de fecha inicial",
+      "Selector de fecha final",
+      "Botón Generar Reporte",
+      "Botón Exportar PDF",
+      "Botón Exportar Excel",
+      "Contenedor de resultados de reporte",
+      "Tabla con datos del reporte"
+    ]
+  },
+  "FUNCIONALIDADES_ADICIONALES": {
+    "alertas": "Sistema de alertas de productos con fecha de vencimiento próxima",
+    "ofertas": "Sistema para gestionar ofertas y promociones",
+    "exportacion": "Capacidad de exportar datos a PDF y Excel",
+    "navegacion": "Barra de navegación superior con opciones de menú"
+  }
+}
